@@ -10,8 +10,11 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 
-package main
+// Main file for Firegate Backend API
+// Interact with the Firegate system through API calls
+// Acts as the backend for web interface.
 
+package main
 import (
 	
 	// Internal Modules (Coded by me)
@@ -87,7 +90,8 @@ func main() {
 		
 
 	})
-	
+
+	// Group of actions guarded by the auth middleware	
 	r.Group(func(r chi.Router) {
 		
 		r.Use(authMiddleware)

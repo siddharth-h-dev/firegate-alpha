@@ -10,6 +10,8 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 
+// Git Module - Commits changes to git repos, gets status of git repos, etc.
+
 package git
 
 import (
