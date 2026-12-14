@@ -10,6 +10,8 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 
+// Firegate-Auth - Helper binary operating at root level for authenticaion.
+
 package main
 
 import (
@@ -17,6 +19,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -52,10 +55,12 @@ func main() {
 		cmd.Stdin = strings.NewReader(password + "\n")
 		out, err := cmd.Output()
 		if err != nil || string(out) != hash+"\n" {
+			time.Sleep(3 * time.Second)
 			os.Exit(1)
 		}
 		
 		os.Exit(0)
 	}
+	time.Sleep(3 * time.Second)
 	os.Exit(1)
 }
