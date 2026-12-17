@@ -22,6 +22,7 @@ import (
 	"firegate/internal/git"
 	"firegate/internal/services"
 	"firegate/internal/auth"
+	"firegate/internal/metrics"
 	
 	// External Modules
 	
@@ -160,7 +161,8 @@ func main() {
 			
 			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(map[string]string{"message": svc + " restarted with no errors"})
-		})		
+		})
+				
 		// Apply changes
 		
 		r.Get("/api/service/{service}/apply", func(w http.ResponseWriter, r *http.Request) {
@@ -187,6 +189,20 @@ func main() {
 			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(map[string]string{"message": svc + " config applied "})
 		})
+		
+		// Get Dashboard Stats
+		
+		r.Get("/api/metrics/dashboard", func(w http.ResponseWriter, r *http.Request) {
+			stats, err := metrics.DashboardBundle()
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set("Content-Type","application/json")
+			w.WriteHeader(http.StatusOK)
+			w.Write([]byte(stats))
+		})
+		
 	
 	})
 	

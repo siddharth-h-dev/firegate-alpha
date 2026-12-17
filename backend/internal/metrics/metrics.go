@@ -14,7 +14,7 @@
 
 package metrics
 
-import {
+import (
 	"fmt"
 	"encoding/json"
 	"sync"
@@ -23,16 +23,16 @@ import {
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/mem"
 	"github.com/shirou/gopsutil/v4/net"
-	"github.com/shirou/gopsutil/v4/disk"
+// 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/shirou/gopsutil/v4/host"
 	"github.com/shirou/gopsutil/v4/load"
-	"github.com/shirou/gopsutil/v4/process"
+//	"github.com/shirou/gopsutil/v4/process"
 
-}
+)
 
 // General Fetch Wrapper Function - Input the function and it does the processing for errors and such.
 
-func FetchRaw[T fmt.Stringer] (fn.func() (T, error)) json.RawMessage {
+func FetchRaw[T fmt.Stringer] (fn func() (T, error)) json.RawMessage {
 	stat, err := fn()
 	if err != nil {
 		return nil
@@ -50,7 +50,7 @@ func FetchSliceRaw[T any](fn func() ([]T, error)) json.RawMessage {
 	if err != nil {
 		return nil
 	}
-	return json.RawMessage(stat.String())
+	return json.RawMessage(string(bytes))
 }
 
 // Dashboard
@@ -74,7 +74,7 @@ func DashboardBundle() (string, error) {
 		Timestamp: time.Now().Unix(),
 	}
 	
-	var wg  sync.WaitGroup()
+	var wg sync.WaitGroup
 	wg.Add(6)
 	
 	go func() {
