@@ -61,7 +61,6 @@ type Dashboard struct {
 	Timestamp int64          `json:"timestamp"`
 	CPU      json.RawMessage `json:"cpu, omitempty"`
 	Memory   json.RawMessage `json:"mem, omitempty"`
-	Swap     json.RawMessage `json:"swap, omitempty"`
 	Net      json.RawMessage `json:"net, omitempty"`
 	Host     json.RawMessage `json:"swap, omitempty"`
 	Load     json.RawMessage `json:"load, omitempty"`
@@ -87,11 +86,6 @@ func DashboardBundle() (string, error) {
 	go func() {
 		defer wg.Done()
 		dash.Memory = FetchRaw(mem.VirtualMemory)
-	}()
-	
-	go func() {
-		defer wg.Done()
-		dash.Swap = FetchRaw(mem.SwapMemory)
 	}()
 	
 	go func() {

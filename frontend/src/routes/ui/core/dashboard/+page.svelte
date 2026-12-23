@@ -1,6 +1,52 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+
 	let openMenu = $state("");
+	let cpu = $state("0");
+	let mem_total = $state("0")
+	let mem_used = $state("0")
+	let swap_total = $state("0")
+	let swap_used = $state("0")
+	let load1 = $state("0.0")
+
+	let prevTime = $state("0")
+	let prevNet = $state(null)
+	let rx = $state("0")
+	let tx = $state("0")
+	
+	onMount(() => {
+		const tick = async () => {
+			const API_BASE = `http://${window.location.hostname}:8080`;
+			const response = await fetch(`${API_BASE}/api/metrics/dashboard`, {
+				method: 'GET',
+				credentials: 'include'
+			});
+			const dd = await response.json();
+			console.log(dd);
+			cpu = JSON.parse(dd.cpu).toFixed(2);
+			const mem = dd.mem;
+			mem_total = Math.round( JSON.parse(mem.total) / 1048576 );
+			mem_used = Math.round( JSON.parse(mem.used) / 1048576 );
+			swap_total = Math.round( JSON.parse(mem.swapTotal) / 1048576 );
+			swap_used = Math.round( (JSON.parse(mem.swapTotal) - JSON.parse(mem.swapFree)) / 1048576 );
+			const load = dd.load;
+			load1 = JSON.parse(load.load1);
+			
+			const net = dd.net[0];
+			const dt = (dd.timestamp - prevTime) / 1000;
+			if (prevNet && net) {
+				rx = ((net.bytesRecv - prevNet.bytesRecv) / dt / 12500).toFixed(2);
+				tx = ((net.bytesSent - prevNet.bytesSent) / dt / 12500).toFixed(2);
+			}
+			prevTime = dd.timestamp;
+			prevNet = dd.net[0];
+		};
+		
+		tick();
+		const id = setInterval(tick, 5000);
+		return () => clearInterval(id);
+	});
 	
 	function toggleMenu(menuName) {
 		openMenu = openMenu == menuName ? "" : menuName;
@@ -110,6 +156,31 @@
 		</nav>
 	</aside>
 	<section class="content">
+		<div class="dashboard-header">
+			<h1>Dashboard</h1>
+		</div>
+		<div class="dashboard-row">
+			<div class="dashboard-card" class:warn={cpu > 70 && cpu <= 90} class:critical={cpu > 90}>
+				<p>CPU</p>
+				<p>{cpu}%</p>
+			</div>
+			<div class="dashboard-card" class:warn={(mem_used/mem_total) > 0.8 && (mem_used/mem_total) <= 0.95} class:critical={(mem_used/mem_total) > 0.95}>
+				<p>RAM</p>
+				<p>{mem_used}MB/{mem_total}MB</p>
+			</div>
+			<div class="dashboard-card" class:warn={(swap_used/swap_total) > 0.8 && (swap_used/swap_total) <= 0.95} class:critical={(swap_used/swap_total) > 0.95}>
+				<p>Swap</p>
+				<p>{swap_used}MB/{swap_total}MB</p>
+			</div>
+			<div class="dashboard-card">
+				<p>&darr; {rx}Mb/s</p>
+				<p>&uarr; {tx}Mb/s</p>
+			</div>
+			<div class="dashboard-card">
+				<p>Load</p>
+				<p>{load1}</p>
+			</div>
+		</div>
 	</section>
 </main>
 <style>
@@ -129,7 +200,7 @@
 		min-height: calc(100vh - 72px);
 		min-width: 100vw;
 		display: flex;
-		gap: 30px;
+		gap: 0px;
 		overflow: hidden;
 		background: var(--bg-page);
 	}
@@ -149,14 +220,14 @@
 	}
 	
 	.logo {
-		width: 64px;
+		width: 48px;
 		height: auto;
 		object-fit: contain;
 	}
 	
 	h1 {
 		margin: 0;
-		font-size: 24px;
+		font-size: 20px;
 		color: var(--text-main);
 	}
 	
@@ -182,12 +253,12 @@
 	
 	.sidebar {
 		background: var(--bg-page2);
-		width: 15rem;
+		width: 10rem;
 		flex-shrink: 0;
 	}
 	.content {
 		flex-grow: 1;
-		padding: 2rem;
+		padding: 10px;
 		overflow-y: auto;
 	}
 
@@ -242,4 +313,40 @@
 	.submenu-item:hover {
 		background-color: var(--bg-page3);
 	}
+	
+	.dashboard-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 5px 10px;
+	}
+	
+	.dashboard-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 5px 10px;
+		gap: 10px;
+	}
+	
+	.dashboard-card {
+		background: var(--bg-page3);
+		display: flex;
+		height: auto;
+		border-radius: 8px;
+		padding: 1rem;
+		flex-grow: 1;
+		gap: 30px;
+		justify-content: space-between;
+		align: center;
+	}
+	
+	.dashboard-card p {
+		margin: 0;
+		font-size: 16px;
+		color: var(--text-main);
+	}
+	
+	.warn { background: #b8863b; }
+	.critical { background: #d32f2f; }
 </style>

@@ -138,7 +138,7 @@
 		min-height: calc(100vh - 72px);
 		min-width: 100vw;
 		display: flex;
-		gap: 30px;
+		gap: 0px;i
 		overflow: hidden;
 		background: var(--bg-page);
 	}
@@ -158,14 +158,14 @@
 	}
 	
 	.logo {
-		width: 64px;
+		width: 48px;
 		height: auto;
 		object-fit: contain;
 	}
 	
 	h1 {
 		margin: 0;
-		font-size: 24px;
+		font-size: 20px;
 		color: var(--text-main);
 	}
 	
@@ -195,12 +195,12 @@
 	
 	.sidebar {
 		background: var(--bg-page2);
-		width: 15rem;
+		width: 10rem;
 		flex-shrink: 0;
 	}
 	.content {
 		flex-grow: 1;
-		padding: 2rem;
+		padding: 10px;
 		overflow-y: auto;
 	}
 
@@ -208,7 +208,7 @@
 		padding: 0;	
 	}
 
-	
+
 	.tree-toggle {
 		display: flex;
 		justify-content: space-between;
